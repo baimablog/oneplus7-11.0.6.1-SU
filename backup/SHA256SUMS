@@ -1,0 +1,5 @@
+bcdfb8f2aea5b2f7a08b54a2020dc3fab7f5b3e2c60a2c9231899c327cabcb6e boot-baseline-clang.img.gz
+04741db35f265e2e9c322205814ec2a5edf92713b751a593a34cfc7ff5b31f3d boot_orig.img.gz
+# 解压后 md5（用于 fastboot 前校验）
+# boot_orig.img.gz           -> 9673e3b524283d3d115dad9bfbe81cbe
+# boot-baseline-clang.img.gz -> f9ab3089a7b7e0eed3f07bf56bc69f1f

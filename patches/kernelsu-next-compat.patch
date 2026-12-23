@@ -1,0 +1,30 @@
+diff --git a/kernel/compat/kernel_compat.h b/kernel/compat/kernel_compat.h
+index 090aab85..00957e37 100644
+--- a/kernel/compat/kernel_compat.h
++++ b/kernel/compat/kernel_compat.h
+@@ -127,4 +127,25 @@ extern long strncpy_from_user_nofault(char *dst, const void __user *unsafe_addr,
+ #endif
+ #endif
+ 
++
++/*
++ * ---- 4.14 兼容（一加 7 / HydrogenOS 11.0.6.1）----
++ * strscpy_pad() 是 4.19 才进内核的，4.14 只有 strscpy()（返回 ssize_t）。
++ */
++#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 19, 0)
++#include <linux/string.h>
++
++static inline ssize_t ksu_strscpy_pad(char *dest, const char *src, size_t count)
++{
++	ssize_t written = strscpy(dest, src, count);
++
++	if (written < 0)
++		return written;
++	if ((size_t)written < count)
++		memset(dest + written, 0, count - (size_t)written);
++	return written;
++}
++#define strscpy_pad ksu_strscpy_pad
++#endif
++
+ #endif // #ifndef __KSU_H_KERNEL_COMPAT

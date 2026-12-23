@@ -1,0 +1,28 @@
+# 编译产物
+out/
+*.o
+*.ko
+Image
+Image.gz
+System.map
+vmlinux
+vmlinux.o
+
+# 未压缩镜像（本仓库只存 .gz）
+*.img
+!backup/*.img.gz
+
+# 内核源码（体积太大，按文档自行 clone）
+oneplus7-11.0.6.1/
+KernelSU-Next/
+kernel/
+techpack/
+
+# 临时
+_collect/
+.tmp/
+*.log
+*.bak
+*.bak-*
+*.orig
+*.rej
