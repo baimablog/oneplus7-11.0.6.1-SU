@@ -52,8 +52,11 @@ fastboot flash boot_a boot-baseline.img  # 固化到 a 槽
 
 ## 快速上手
 
+**版本锁定**：内核源码 `5c3a4299`、clang `10.0.7 NDK`、ld `2.27`、KernelSU Next `v3.4.0-legacy`。完整清单与下载地址见 [`docs/00-版本与来源.md`](docs/00-版本与来源.md)。
+
 ```bash
 # 0. 搭环境（新机器只要这一步，约 15 分钟 + 2.1 GB 下载）
+#    脚本失败就照 docs/01 第 1–3 步手动做，两者等价
 sudo ./scripts/setup_toolchain.sh
 
 # 1. 编译（详见 docs/02）
@@ -72,6 +75,7 @@ fastboot boot boot-new.img
 
 ```
 docs/
+  00-版本与来源.md        所有组件的精确版本、下载地址、校验值（先看这个）
   01-工具链与环境.md      clang 10.0.7 NDK / binutils 2.27 / GCC 11 全套配置
   02-编译流程.md          从源码到可启动 boot.img 的完整步骤
   03-boot镜像布局.md      header / kernel / ramdisk / dtb 实测布局
