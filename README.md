@@ -53,6 +53,9 @@ fastboot flash boot_a boot-baseline.img  # 固化到 a 槽
 ## 快速上手
 
 ```bash
+# 0. 搭环境（新机器只要这一步，约 15 分钟 + 2.1 GB 下载）
+sudo ./scripts/setup_toolchain.sh
+
 # 1. 编译（详见 docs/02）
 ./scripts/build_kernel.sh baseline    # 或 ksu
 
@@ -82,8 +85,9 @@ patches/
   kernel-ksu-hooks.patch           内核侧 5 个文件的 manual hook
   kernelsu-next-compat.patch       KernelSU Next 的 4.14 strscpy_pad 兼容
 scripts/
+  setup_toolchain.sh      一键搭环境（宿主依赖 + clang + binutils）
   build_kernel.sh         参数化编译（baseline / ksu）
-  build_binutils227.sh    构建老版本 ld
+  build_binutils227.sh    单独构建老版本 ld
   bootimg.py              boot 镜像 info / unpack / repack
 backup/
   boot_orig.img.gz                真原厂 boot（32 MB）
