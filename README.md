@@ -43,7 +43,7 @@ sudo ./scripts/00-setup-env.sh            # 宿主依赖
 ## 目录
 
 ```
-docs/           5 篇文档
+docs/           6 篇文档
 overlay/        官方缺失的 211 个文件（原路径）+ FILELIST.txt + README
 config/         orig.config（原厂完整 defconfig）
 certs/          oneplus_signing.der / .pem（原厂模块签名公钥）
