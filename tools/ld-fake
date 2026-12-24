@@ -1,0 +1,12 @@
+#!/bin/sh
+# ld 包装：① 强制使用 binutils 2.27；② 伪造版本串，使 /proc/version 与原厂一致
+# 安装位置: /opt/clang-ndk-1007/bin/ld-fake
+for a in "$@"; do
+  case "$a" in
+    --version|-v|-V)
+      echo "GNU ld (binutils-2.27-bd24d23f) 2.27.0.20170315"
+      exit 0
+      ;;
+  esac
+done
+exec /opt/b27/bin/aarch64-linux-gnu-ld "$@"

@@ -1,11 +1,15 @@
 # 统一换行：脚本/patch 必须 LF，否则 Linux 下不能执行
-*.sh      text eol=lf
-*.py      text eol=lf
-*.patch   text eol=lf
-*.md      text eol=lf
-*.config  text eol=lf
+*.sh        text eol=lf
+*.py        text eol=lf
+*.patch     text eol=lf
+*.md        text eol=lf
+*.config    text eol=lf
+*.txt       text eol=lf
+tools/ld-fake        text eol=lf
+scripts/ld-fake      text eol=lf
 
 # 二进制不要处理
-*.gz      binary
-*.img     binary
-*.bin     binary
+*.gz        binary
+*.img       binary
+*.bin       binary
+*.der       binary
