@@ -25,10 +25,13 @@
 
 完整说明（环境、命令、参数能改什么、验证、报错）见 **[docs/编译.md](docs/编译.md)**。
 
+基线**不包含** root。要在编好的内核之上集成 ReSukiSU（manual hook），见 **[docs/ReSukiSU集成.md](docs/ReSukiSU集成.md)**——前置条件是本文档的基线已通过验证。
+
 ## 目录
 
 ```
-docs/编译.md    全部编译说明（一篇）
+docs/编译.md           全部编译说明（一篇）
+docs/ReSukiSU集成.md   在基线之上集成 ReSukiSU（manual hook）
 overlay/        官方缺的 211 个文件（原路径）+ FILELIST.txt + README
 config/         orig.config
 certs/          oneplus_signing.der / .pem
