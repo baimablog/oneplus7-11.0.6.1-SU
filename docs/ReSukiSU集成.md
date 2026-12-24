@@ -226,6 +226,7 @@ $SRC/scripts/config --file $OUT/.config \
   -e KSU \
   -e KSU_MANUAL_HOOK \
   -d KSU_TRACEPOINT_HOOK \
+  -e NOMOUNT \
   -d MODULE_SIG_FORCE
 
 make -C $SRC O=$OUT ARCH=arm64 olddefconfig
@@ -486,3 +487,16 @@ nm $OUT/vmlinux | grep __crc_module_layout   # 仍是 a38533b5，模块兼容不
 **内置后的效果**：`/proc/modules` 不再有 `nomount` 行，taint 无 `O` 位；规则由元模块（v2.3.1，要求 driver ≥ 22）的 `nm` 命令下发，装完即用，不再 insmod。
 
 **回退**：删 `fs/nomount/`、删两行挂接、去掉 `CONFIG_NOMOUNT`，重编重刷。
+
+**元模块（用户态 `nm`）**：内核只提供能力，下发规则要装官方元模块（driver 23 ↔ 元模块 v2.3.1）。
+
+```bash
+curl -LO https://github.com/maxsteeel/nomount/releases/download/v2.3.1/NoMount-v2.3.1-release-785.zip
+adb push NoMount-v2.3.1-release-785.zip /sdcard/Download/
+```
+
+在 KSU 管理器「模块 → 安装」选中该 zip。它会检测到 `/proc/modules` 里没有 nomount，走 `BUILTIN` 分支，自动删掉无用的 `lkm/*.ko`，只留 `bin/nm` 与 WebUI。
+
+实测（2026-12-24，一加7 + 本分支内核）：装完 `nm` 可正常下发规则，`nm rule add --whiteout` 生效，`nm rule del` 后恢复。
+
+它的角色是 **metamodule**：装完后接管所有模块的挂载（用 VFS 重定向替代 OverlayFS）。规则只在内存，重启由元模块在开机时重新注入。

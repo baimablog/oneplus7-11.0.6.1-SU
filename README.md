@@ -22,7 +22,7 @@ clone 下来即是该版本完整内核源码：OnePlusOSS `5c3a4299d` + 211 个
 | 分支 | 内容 | 交付物 |
 |---|---|---|
 | `main` | 官方等价基线，**不含 root** | 纯内核 `boot.img` |
-| `su-resukisu` | 集成分支：ReSukiSU + TWRP + 后续其他集成 | **一律全量 `boot.img`**（内核含 SU + TWRP ramdisk，一包两用） |
+| `su-resukisu` | 集成分支：ReSukiSU + NoMount + TWRP + 后续其他集成 | **一律全量 `boot.img`**（内核含 SU + TWRP ramdisk，一包两用） |
 
 后续所有集成都在 `su-resukisu` 上做，交付同样形态，不再单独给纯 SU 内核包。
 
