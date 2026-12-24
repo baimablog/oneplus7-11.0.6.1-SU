@@ -315,6 +315,15 @@ grep -w module_layout $REPO/backup/Module.symvers | cut -f1
 
 两行都必须是 `a38533b5`。不同就别上机。
 
+**别拿 Image 的 md5 判断对错。** 同源码、同工具链连编两次，Image 的 md5 也不同：差异集中在 `.rodata` 后段到内置签名证书那一段（签名证书每次重新生成，长度差几个字节会把后面整体挪位），前面 20 MB 代码逐字节相同。判据只看这四项：
+
+| 判据 | 期望 |
+|---|---|
+| Image 大小 | `37423120` |
+| `__crc_module_layout` | `a38533b5` |
+| 版本串 | `4.14.190-perf+ #1 SMP PREEMPT Fri Feb 11 22:47:27 CST 2022` |
+| 原厂模块 | 26 个 .ko 全部加载，无 `disagrees about version` |
+
 ---
 
 ## 7. 打包 boot.img（全量：SU + TWRP）
@@ -366,6 +375,8 @@ adb shell logcat -b kernel -d | grep -i kernelsu     # 期望有 Built-in / allo
 ### 换内核要不要格式化 data
 
 **不需要。** data 的密钥由 TEE/keymaster 与 `/metadata` 里的 metadata_encryption 保存，与 boot 分区内容无关。同一 ROM 下反复换内核（基线 → SU → SU+TWRP）都不影响 data 解密。
+
+2026-12-24 实测：用本仓库从零编出的全量 boot 先 `fastboot boot` 临时引导，起来就能直接读 `/sdcard`；再 `fastboot flash boot_a` 固化重启，data 用量 953 MB、`/sdcard` 全部内容、291 个应用一个没少，解密正常。
 
 只有这几种情况才需要 Wipe → Format Data（**清空全部数据**）：
 
