@@ -18,9 +18,9 @@ python3 -c "import elftools" 2>/dev/null || pip3 install --user pyelftools
 
 echo
 echo "== 检查 =="
-for c in make bc bison flex python3 rsync; do
+for c in make bc bison flex python3; do
   command -v "$c" >/dev/null || { echo "缺 $c"; exit 1; }
 done
 [ -f /usr/include/openssl/ssl.h ] || { echo "缺 libssl-dev"; exit 1; }
 [ -f /usr/include/libelf.h ] || { echo "缺 libelf-dev"; exit 1; }
-echo "环境就绪。下一步: ./scripts/01-download-toolchain.sh"
+echo "环境就绪。下一步: ./build/01-download-toolchain.sh"

@@ -13,11 +13,11 @@
 
 前提：已按 [`编译.md`](编译.md) 编出基线内核，CRC 对原厂 `SAME=1048 / DIFF=0`。
 
-下文 `$REPO` 指**本仓库根目录**（`编译.md` 所在仓库）。编译和打点命令在内核源码树里执行，`config/`、`certs/`、`backup/`、`tools/`、`scripts/` 都从 `$REPO` 取：
+下文 `$REPO` 指**本仓库根目录**（`编译.md` 所在仓库）。编译和打点命令在内核源码树里执行，`config/`、`certs/`、`backup/`、`build/` 都从 `$REPO` 取；源码就在 `$REPO` 根，`$SRC` 与 `$REPO` 是同一个目录：
 
 ```bash
-REPO=<本仓库绝对路径>      # 例：/home/user/oneplus7-kernel-repo
-SRC=~/oneplus7             # 你的内核源码树
+REPO=<本仓库绝对路径>      # 例：/home/user/oneplus7
+SRC=$REPO                  # 源码即仓库根，两者相同
 OUT=$SRC/out-su
 ```
 
@@ -283,7 +283,7 @@ CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK=y
 
 ```bash
 ARGS=(
-  -C $SRC O=$OUT ARCH=arm64 CC=clang LD=$REPO/tools/ld-fake
+  -C $SRC O=$OUT ARCH=arm64 CC=clang LD=$REPO/build/ld-fake
   CROSS_COMPILE=aarch64-linux-gnu- CLANG_TRIPLE=aarch64-linux-gnu-
   KBUILD_BUILD_USER=jenkins KBUILD_BUILD_HOST=rd-build-73 KBUILD_BUILD_VERSION=1
   "KBUILD_BUILD_TIMESTAMP=Fri Feb 11 22:47:27 CST 2022"
@@ -320,7 +320,7 @@ grep -w module_layout $REPO/backup/Module.symvers | cut -f1
 ## 7. 打包 boot.img
 
 ```bash
-$REPO/scripts/04-repack-boot.sh \
+$REPO/build/04-repack-boot.sh \
   $OUT/arch/arm64/boot/Image \
   boot-su-plain.img
 ```

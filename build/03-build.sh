@@ -1,24 +1,29 @@
 #!/usr/bin/env bash
-# 03 · 编译官方等价内核
-# 用法: ./scripts/03-build.sh <源码目录> [--verify]
+# 03 · 编译官方等价内核（源码即本仓库根）
+# 用法: ./build/03-build.sh [源码目录] [--verify]
 #   --verify  编译后打印 /proc/version 预期串与证书指纹
 set -euo pipefail
 
-SRC="${1:-}"
-[ -n "$SRC" ] || { echo "用法: $0 <源码目录> [--verify]"; exit 1; }
-SRC="$(cd "$SRC" && pwd)"
-VERIFY=0
-[ "${2:-}" = "--verify" ] && VERIFY=1
-
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+VERIFY=0
+SRC="$REPO_ROOT"
+for a in "$@"; do
+  case "$a" in
+    --verify) VERIFY=1 ;;
+    *) SRC="$a" ;;
+  esac
+done
+SRC="$(cd "$SRC" && pwd)"
+
 OUT="$SRC/out"
 ORIG_FP="0E:65:E5:55:0A:CC:2D:E5:70:A1:D8:18:05:F0:6F:2C:D4:E3:98:71:28:F1:C4:C2:C3:06:96:8B:F7:9E:6A:E5"
 
 export PATH=/opt/clang-ndk-1007/bin:/opt/b27/bin:/usr/bin:/bin:/usr/sbin:/sbin
-[ -x /opt/clang-ndk-1007/bin/clang ] || { echo "缺 clang：先跑 01-download-toolchain.sh"; exit 1; }
-[ -x /opt/b27/bin/aarch64-linux-gnu-ld ] || { echo "缺 binutils 2.27：先跑 01-download-toolchain.sh"; exit 1; }
+[ -x /opt/clang-ndk-1007/bin/clang ] || { echo "缺 clang：先跑 ./build/01-download-toolchain.sh"; exit 1; }
+[ -x /opt/b27/bin/aarch64-linux-gnu-ld ] || { echo "缺 binutils 2.27：先跑 ./build/01-download-toolchain.sh"; exit 1; }
+
 # ld-fake 直接用仓库里这份，不往 /opt 或 $HOME 安装
-LDFAKE="$REPO_ROOT/tools/ld-fake"
+LDFAKE="$REPO_ROOT/build/ld-fake"
 chmod +x "$LDFAKE" 2>/dev/null || true
 [ -x "$LDFAKE" ] || { echo "缺 $LDFAKE"; exit 1; }
 
@@ -75,7 +80,7 @@ fi
 if [ -f "$TPL" ]; then
   OUTIMG="$PWD/boot-$(date +%m%d-%H%M).img"
   echo "== 打包 boot.img（模板: 原厂 boot）=="
-  python3 "$REPO_ROOT/scripts/bootimg.py" repack "$TPL" "$IMG" "$OUTIMG"
+  python3 "$REPO_ROOT/build/bootimg.py" repack "$TPL" "$IMG" "$OUTIMG"
   ls -l "$OUTIMG"
   echo "下一步: fastboot boot $OUTIMG"
 fi
