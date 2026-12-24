@@ -32,6 +32,15 @@ fastboot boot boot-baseline.img            # 先临时引导
 # 确认后可: fastboot flash boot_a boot-baseline.img
 ```
 
+## Module.symvers / System.map — 基线编译产物索引
+
+生成上面那枚基线 Image 时的同批产物，用于复核 CRC 与符号地址，不必为比对重编一次内核。
+
+| 文件 | 大小 | 用途 |
+|---|---|---|
+| `Module.symvers` | 656,646 B | CRC 全表比对的"我方"输入：`scripts/crc_check.py --symvers backup/Module.symvers` |
+| `System.map` | 5,215,744 B | 内核符号地址表（`__ksymtab_*`、`__crc_*` 位置） |
+
 ## 校验
 
 ```bash
