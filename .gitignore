@@ -1,32 +1,132 @@
-# 编译产物
-out/
-*.o
+#
+# NOTE! Don't add files that are generated in specific
+# subdirectories here. Add them in the ".gitignore" file
+# in that subdirectory instead.
+#
+# NOTE! Please use 'git ls-files -i --exclude-standard'
+# command after changing this file, to see if there are
+# any tracked files which get ignored after the change.
+#
+# Normal rules (sorted alphabetically)
+#
+.*
+*.a
+*.bin
+*.bz2
+*.c.[012]*.*
+*.dtb
+*.dtb.S
+*.dwo
+*.elf
+*.gcno
+*.gz
+*.i
 *.ko
-Image
-Image.gz
-System.map
-vmlinux
-vmlinux.o
+*.ll
+*.lst
+*.lz4
+*.lzma
+*.lzo
+*.mod.c
+*.o
+*.o.*
+*.order
+*.patch
+*.s
+*.so
+*.so.dbg
+*.su
+*.symtypes
+*.tar
+*.xz
+Module.symvers
+modules.builtin
 
-# boot 镜像：只存 backup 里的 .gz
-*.img
-!backup/*.img.gz
+#
+# Top-level generic files
+#
+/tags
+/TAGS
+/linux
+/vmlinux
+/vmlinux.32
+/vmlinux-gdb.py
+/vmlinuz
+/System.map
+/Module.markers
 
-# 内核源码（体积太大，按文档自行 clone）—— 根目录锚定，别误伤 overlay/kernel/
-/kernel/
-/techpack/
-/oneplus7-11.0.6.1/
-/KernelSU-Next/
+#
+# RPM spec file (make rpm-pkg)
+#
+/*.spec
 
-# 工具链下载缓存
-.toolchain-dl/
+#
+# Debian directory (make deb-pkg)
+#
+/debian/
 
-# 临时
-_collect/
-.tmp/
-*.log
-*.bak
-*.bak-*
-*.rej
-__pycache__/
-*.pyc
+#
+# tar directory (make tar*-pkg)
+#
+/tar-install/
+
+#
+# git files that we don't want to ignore even if they are dot-files
+#
+!.gitignore
+!.mailmap
+!.cocciconfig
+
+#
+# Generated include files
+#
+include/config
+include/generated
+arch/*/include/generated
+
+# stgit generated dirs
+patches-*
+
+# quilt's files
+patches
+series
+
+# cscope files
+cscope.*
+ncscope.*
+
+# gnu global files
+GPATH
+GRTAGS
+GSYMS
+GTAGS
+
+# id-utils files
+ID
+
+*.orig
+*~
+\#*#
+
+#
+# Leavings from module signing
+#
+extra_certificates
+signing_key.pem
+signing_key.priv
+signing_key.x509
+x509.genkey
+
+# Kconfig presets
+all.config
+
+# Kdevelop4
+*.kdev4
+
+# fetched Android config fragments
+kernel/configs/android-*.cfg
+
+#
+#Ignoring Android.bp link file
+#
+Android.bp
