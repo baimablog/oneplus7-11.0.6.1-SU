@@ -17,17 +17,10 @@ ORIG_FP="0E:65:E5:55:0A:CC:2D:E5:70:A1:D8:18:05:F0:6F:2C:D4:E3:98:71:28:F1:C4:C2
 export PATH=/opt/clang-ndk-1007/bin:/opt/b27/bin:/usr/bin:/bin:/usr/sbin:/sbin
 [ -x /opt/clang-ndk-1007/bin/clang ] || { echo "缺 clang：先跑 01-download-toolchain.sh"; exit 1; }
 [ -x /opt/b27/bin/aarch64-linux-gnu-ld ] || { echo "缺 binutils 2.27：先跑 01-download-toolchain.sh"; exit 1; }
-LDFAKE=/opt/clang-ndk-1007/bin/ld-fake
-if [ ! -x "$LDFAKE" ]; then
-  if install -m755 "$REPO_ROOT/tools/ld-fake" "$LDFAKE" 2>/dev/null; then
-    :
-  else
-    LDFAKE="$HOME/bin/ld-fake"
-    mkdir -p "$HOME/bin"
-    install -m755 "$REPO_ROOT/tools/ld-fake" "$LDFAKE"
-    echo "提示: /opt 不可写（需 sudo），ld-fake 装到 $LDFAKE，本次 LD 指向它"
-  fi
-fi
+# ld-fake 直接用仓库里这份，不往 /opt 或 $HOME 安装
+LDFAKE="$REPO_ROOT/tools/ld-fake"
+chmod +x "$LDFAKE" 2>/dev/null || true
+[ -x "$LDFAKE" ] || { echo "缺 $LDFAKE"; exit 1; }
 
 mkdir -p "$OUT"
 [ -f "$OUT/.config" ] || cp "$REPO_ROOT/config/orig.config" "$OUT/.config"
