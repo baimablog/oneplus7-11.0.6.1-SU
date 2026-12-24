@@ -15,9 +15,12 @@ bootimg.py —— 一加 7 (guacamole/guacamoleb) Android boot image v2 拆包/�
     python3 bootimg.py info   boot.img
     python3 bootimg.py unpack boot.img  outdir
     python3 bootimg.py repack template.img  new_kernel  out.img
+    python3 bootimg.py repack template.img  new_kernel  out.img  --ramdisk new_ramdisk.gz
 
-repack 只替换 kernel：header 其余字段、cmdline、ramdisk、全部 dtb 原样保留，
-并重算 header 里的 id[8]（SHA1(kernel|ramdisk|second)）。
+repack 替换 kernel；加 --ramdisk 时同时替换 ramdisk（用于把 TWRP 的 ramdisk 打进
+自编内核的 boot，见 docs/编译.md 第 9 节）。header 其余字段（cmdline、addr、
+page_size、全部 dtb）原样保留，并重算 kernel_size / ramdisk_size 与 id[8]
+（SHA1(kernel|ramdisk|second)）。
 """
 import hashlib
 import os
@@ -90,15 +93,18 @@ def cmd_unpack(path, outdir):
           % (outdir, len(kern), len(ramdisk), [i for i, _, _, _ in dtbs]))
 
 
-def cmd_repack(template, kernel_path, out_path):
+def cmd_repack(template, kernel_path, out_path, ramdisk_path=None):
     d = open(template, "rb").read()
     h, _oldkern, ramdisk, dtbs, offs = _layout(d)
     ps = h["page_size"] or PAGE_DEFAULT
     align = lambda n: ((n + ps - 1) // ps) * ps
     kern = open(kernel_path, "rb").read()
+    if ramdisk_path:
+        ramdisk = open(ramdisk_path, "rb").read()
 
     hdr = bytearray(d[:ps])
     struct.pack_into("<I", hdr, 8, len(kern))                 # kernel_size
+    struct.pack_into("<I", hdr, 16, len(ramdisk))             # ramdisk_size（12 是 kernel_addr）
     sha = hashlib.sha1(kern + ramdisk).digest()               # id[8]，second_size=0
     hdr[0x240:0x240 + 20] = sha
 
@@ -110,22 +116,36 @@ def cmd_repack(template, kernel_path, out_path):
         out += data + b"\0" * (align(len(data)) - len(data))
     open(out_path, "wb").write(bytes(out))
     print("repack 完成: %s" % out_path)
-    print("  kernel %d B -> %d B，ramdisk %d B，dtb=%s，总 %d B (%.1f MB)"
-          % (h["kernel_size"], len(kern), len(ramdisk), [i for i, _, _, _ in dtbs], len(out), len(out) / 1048576))
+    print("  kernel %d B -> %d B，ramdisk %d B -> %d B%s，dtb=%s，总 %d B (%.1f MB)"
+          % (h["kernel_size"], len(kern), h["ramdisk_size"], len(ramdisk),
+             "（已替换）" if ramdisk_path else "（沿用模板）",
+             [i for i, _, _, _ in dtbs], len(out), len(out) / 1048576))
     print("  id=%s" % sha.hex())
 
 
 def main(argv):
-    if len(argv) < 3:
+    args = list(argv[1:])
+    ramdisk_path = None
+    if "--ramdisk" in args:
+        i = args.index("--ramdisk")
+        if i + 1 >= len(args):
+            print("--ramdisk 后面要跟 ramdisk 文件")
+            return 1
+        ramdisk_path = args[i + 1]
+        del args[i:i + 2]
+    if len(args) < 2:
         print(__doc__)
         return 1
-    cmd = argv[1]
+    cmd = args[0]
     if cmd == "info":
-        cmd_info(argv[2])
+        cmd_info(args[1])
     elif cmd == "unpack":
-        cmd_unpack(argv[2], argv[3] if len(argv) > 3 else "bootimg_unpacked")
+        cmd_unpack(args[1], args[2] if len(args) > 2 else "bootimg_unpacked")
     elif cmd == "repack":
-        cmd_repack(argv[2], argv[3], argv[4])
+        if len(args) < 4:
+            print(__doc__)
+            return 1
+        cmd_repack(args[1], args[2], args[3], ramdisk_path)
     else:
         print(__doc__)
         return 1
