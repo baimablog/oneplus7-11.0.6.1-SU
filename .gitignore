@@ -137,3 +137,6 @@ Android.bp
 /boot-*.img
 /backup/boot_orig.img
 /.toolchain-dl/
+
+# 复现所需：TWRP 镜像压缩包（backup/README.md 有校验值）
+!/backup/twrp-3.6.2_11-0-guacamole.img.gz
