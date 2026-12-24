@@ -130,3 +130,10 @@ kernel/configs/android-*.cfg
 #Ignoring Android.bp link file
 #
 Android.bp
+
+# 编译产物与脚本自动解压的模板（不入库）
+/out/
+/out-*/
+/boot-*.img
+/backup/boot_orig.img
+/.toolchain-dl/
