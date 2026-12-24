@@ -18,7 +18,16 @@ export PATH=/opt/clang-ndk-1007/bin:/opt/b27/bin:/usr/bin:/bin:/usr/sbin:/sbin
 [ -x /opt/clang-ndk-1007/bin/clang ] || { echo "缺 clang：先跑 01-download-toolchain.sh"; exit 1; }
 [ -x /opt/b27/bin/aarch64-linux-gnu-ld ] || { echo "缺 binutils 2.27：先跑 01-download-toolchain.sh"; exit 1; }
 LDFAKE=/opt/clang-ndk-1007/bin/ld-fake
-[ -x "$LDFAKE" ] || sudo install -m755 "$REPO_ROOT/tools/ld-fake" "$LDFAKE"
+if [ ! -x "$LDFAKE" ]; then
+  if install -m755 "$REPO_ROOT/tools/ld-fake" "$LDFAKE" 2>/dev/null; then
+    :
+  else
+    LDFAKE="$HOME/bin/ld-fake"
+    mkdir -p "$HOME/bin"
+    install -m755 "$REPO_ROOT/tools/ld-fake" "$LDFAKE"
+    echo "提示: /opt 不可写（需 sudo），ld-fake 装到 $LDFAKE，本次 LD 指向它"
+  fi
+fi
 
 mkdir -p "$OUT"
 [ -f "$OUT/.config" ] || cp "$REPO_ROOT/config/orig.config" "$OUT/.config"
