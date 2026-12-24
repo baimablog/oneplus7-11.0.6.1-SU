@@ -317,22 +317,25 @@ grep -w module_layout $REPO/backup/Module.symvers | cut -f1
 
 ---
 
-## 7. 打包 boot.img
+## 7. 打包 boot.img（全量：SU + TWRP）
+
+**本分支的交付物一律是全量 boot.img**：自编内核（含 ReSukiSU）+ TWRP 的 ramdisk，一个包两种用途。今后再加别的集成也只在本分支做，交付同样形态，**不再单独提供纯 SU 内核版**。
 
 ```bash
-$REPO/build/04-repack-boot.sh \
-  $OUT/arch/arm64/boot/Image \
-  boot-su-plain.img
+# 默认用仓库自带的 backup/twrp-3.6.2_11-0-guacamole.img.gz，不用另外下载
+OUT=boot-su-twrp.img $REPO/build/05-pack-twrp-boot.sh
 ```
 
-模板默认用 `backup/boot_orig.img`（真原厂 boot），产物 ~58 MB。
+模板默认 `backup/boot_orig.img`（真原厂 boot），产物 ~62 MB（Image 37.4 MB + TWRP ramdisk 23.5 MB + dtb）。原理、刷入前提（必须关 AVB verity）见 [`编译.md`](编译.md) 第 9 节。
+
+纯内核包只在临时排障时需要：`$REPO/build/04-repack-boot.sh $OUT/arch/arm64/boot/Image boot-su-plain.img`。
 
 ---
 
 ## 8. 上机
 
 ```bash
-fastboot boot boot-su-plain.img      # 先临时引导，不写分区
+fastboot boot boot-su-twrp.img      # 先临时引导，不写分区
 ```
 
 起来后验四条：
@@ -359,6 +362,18 @@ adb shell logcat -b kernel -d | grep -i kernelsu     # 期望有 Built-in / allo
 ```
 
 `logcat -b kernel -d` 在**非 root 下可读**，这是排障主通道（`dmesg` 要 root）。
+
+### 换内核要不要格式化 data
+
+**不需要。** data 的密钥由 TEE/keymaster 与 `/metadata` 里的 metadata_encryption 保存，与 boot 分区内容无关。同一 ROM 下反复换内核（基线 → SU → SU+TWRP）都不影响 data 解密。
+
+只有这几种情况才需要 Wipe → Format Data（**清空全部数据**）：
+
+- 重刷了别的 ROM / 跨系统大版本
+- 改过 verity、换过 vbmeta 后 TWRP 报 `Can't probe device /dev/block/sda19`
+- data 是旧加密残留，密钥与当前 TEE 状态对不上
+
+判定与操作见 [`编译.md`](编译.md) 第 9.5 节。
 
 ---
 

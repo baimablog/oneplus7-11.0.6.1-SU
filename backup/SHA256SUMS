@@ -1,7 +1,14 @@
 7b9feac1a68d2ac0d3b34d4a7a1b9989eae2f5e6d8214b6c727262b199913d28  boot-baseline-official.img.gz
 04741db35f265e2e9c322205814ec2a5edf92713b751a593a34cfc7ff5b31f3d  boot_orig.img.gz
+240aa61d13839429ca451649a2232b47342f00999026a5eb9ac5d5318cea7876  twrp-3.6.2_11-0-guacamole.img.gz
+13013a048298d4178f36963d29fbe61cd48e023318ba3ef011a28a80d2c68b61  twrp-installer-3.6.2_11-0-guacamole.zip
+998babccd64045003b81ed8b1303d38a6273bbb8a9b9b5a1ef6ea7a6bdb37f37  vbmeta_a_orig.img
+2b8b23c609a1732c742019c07baec62e550f416970bb897a373a735ff1ab1c81  vbmeta_b_orig.img
 192abd31962e33b2aff1d7754bd452524808ce247a2bded011f69a94d753d4dd  Module.symvers
-edf8eb0445d5f56905c79c9c18b41f1bed76771284ce00280f5c5749bc880e76  System.map
-# 解压后 md5（用于 fastboot 前校验）
+3879bf40139e4c5bbfc6462c967695ea6f403140d37c1753d69c64f32eb2932c  System.map
+# 解压后 md5（用于 fastboot / 脚本前校验）
 # boot_orig.img.gz              -> 9673e3b524283d3d115dad9bfbe81cbe
 # boot-baseline-official.img.gz -> 21d40032b3a82689133ce04b10517d22
+# twrp-3.6.2_11-0-guacamole.img.gz -> e3fdcb9da9c58b6cbf85e12e7ac365ab
+# vbmeta_a_orig.img -> 1ff7384ca0be8c6689eb824e4b76e4d4
+# vbmeta_b_orig.img -> 2efabbb24ddfe13c326124a26c4b3b6f
