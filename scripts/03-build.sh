@@ -66,10 +66,14 @@ if [ "$VERIFY" -eq 1 ]; then
   openssl x509 -inform DER -in "$OUT/certs/signing_key.x509" -noout -fingerprint -sha256 || true
 fi
 
-if [ -f "$REPO_ROOT/backup/boot_orig.img" ]; then
+TPL="$REPO_ROOT/backup/boot_orig.img"
+if [ ! -f "$TPL" ] && [ -f "$TPL.gz" ]; then
+  gzip -dc "$TPL.gz" > "$TPL"
+fi
+if [ -f "$TPL" ]; then
   OUTIMG="$PWD/boot-$(date +%m%d-%H%M).img"
   echo "== 打包 boot.img（模板: 原厂 boot）=="
-  python3 "$REPO_ROOT/scripts/bootimg.py" repack "$REPO_ROOT/backup/boot_orig.img" "$IMG" "$OUTIMG"
+  python3 "$REPO_ROOT/scripts/bootimg.py" repack "$TPL" "$IMG" "$OUTIMG"
   ls -l "$OUTIMG"
   echo "下一步: fastboot boot $OUTIMG"
 fi

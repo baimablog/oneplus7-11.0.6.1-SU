@@ -10,7 +10,8 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TPL="${TPL:-$REPO_ROOT/backup/boot_orig.img}"
 OUT="${2:-$PWD/boot-$(date +%m%d-%H%M).img}"
 
-[ -f "$TPL" ] || { echo "模板不存在: $TPL"; exit 1; }
+[ -f "$TPL" ] || { [ -f "$TPL.gz" ] && gzip -dc "$TPL.gz" > "$TPL"; }
+[ -f "$TPL" ] || { echo "模板不存在: $TPL（也没有 $TPL.gz）"; exit 1; }
 [ -f "$IMG" ] || { echo "Image 不存在: $IMG"; exit 1; }
 
 python3 "$REPO_ROOT/scripts/bootimg.py" repack "$TPL" "$IMG" "$OUT"
