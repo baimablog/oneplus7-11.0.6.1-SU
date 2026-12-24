@@ -458,3 +458,31 @@ M kernel/reboot.c
 ```
 
 `KernelSU/` 建议在 `.gitignore` 里排除，文档写清 clone 地址和 commit，避免把别人整个仓库塞进来。
+
+## 12. NoMount 内置（路径隐藏）
+
+给指定 App 定向隐藏/替换路径（`--whiteout`、重定向、`/proc/version` 伪装），不 patch `fs/namei.c`，比 SuSFS 轻。
+
+**来源**：`https://github.com/maxsteeel/nomount`，固定 commit `6849f00a`（driver 23），只取 `kernel/src/` 四个文件。源码自带 4.11~6.19 条件编译，**4.14 直接编译通过，无需适配**。
+
+**改动**：
+
+| 位置 | 内容 |
+|---|---|
+| `fs/nomount/` | 新增 `nomount.c`、`nomount.h`、`Kconfig`、`Makefile`（2978 行） |
+| `fs/Kconfig` | 最后一个 `endmenu` 前插 `source "fs/nomount/Kconfig"` |
+| `fs/Makefile` | 末尾追加 `obj-$(CONFIG_NOMOUNT) += nomount/` |
+| 配置 | 第 5 节开关里加 `-e NOMOUNT`（内置 `y`，不做模块） |
+
+**编完自查**：
+
+```bash
+nm $OUT/vmlinux | grep -i nomount            # 必须有 nomount_init / nomount_exit
+nm $OUT/vmlinux | grep __crc_module_layout   # 仍是 a38533b5，模块兼容不受影响
+```
+
+实测（4.14.190 + clang 10.0.7）：`.text` +35.8 KB、`data` +2.6 KB、`bss` +8 KB。
+
+**内置后的效果**：`/proc/modules` 不再有 `nomount` 行，taint 无 `O` 位；规则由元模块（v2.3.1，要求 driver ≥ 22）的 `nm` 命令下发，装完即用，不再 insmod。
+
+**回退**：删 `fs/nomount/`、删两行挂接、去掉 `CONFIG_NOMOUNT`，重编重刷。
